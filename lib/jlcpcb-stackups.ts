@@ -64,8 +64,31 @@ export function getJlcStackup({
  * https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator
  * The thicker mask between traces is outside this planar approximation.
  */
-export const jlcSoldermaskOverCopper = {
+const jlcSoldermaskOverCopper = {
   layer_type: "soldermask",
   thickness: 0.6 * 0.0254, // 0.6 mil in mm
   relative_permittivity: 3.8,
 } as const
+
+/** Derive surface layers only for constructions covered by the calculator model. */
+export function getJlcStackupLayers(stackup: JlcStackup): JlcStackup["layers"] {
+  const cores = stackup.layers.filter(
+    (layer) =>
+      layer.layer_type === "dielectric" && layer.dielectric_type === "core",
+  )
+  if (
+    ![4, 6, 8].includes(stackup.num_layers) ||
+    !cores.length ||
+    !cores.every(
+      (layer) =>
+        layer.layer_type === "dielectric" &&
+        layer.material_name === "NP-155F core",
+    )
+  )
+    return stackup.layers
+  return [
+    { ...jlcSoldermaskOverCopper },
+    ...stackup.layers,
+    { ...jlcSoldermaskOverCopper },
+  ]
+}

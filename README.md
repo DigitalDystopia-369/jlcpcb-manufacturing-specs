@@ -43,7 +43,7 @@ Use `jlcMinTolerances` when you need the manufacturing floor, and
 
 ## Soldermask over copper
 
-`jlcSoldermaskOverCopper` exports the
+`getJlcStackupLayers(stackup)` adds two surface layers to the derived stack for 4, 6 and 8 layer NP-155F constructions. Two-layer and S1000-2M stacks retain their catalog layers. The guide does not distinguish Economy and Standard service tiers. The model uses the
 [JLCPCB impedance calculator](https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator)
 reference values for a planar mask above traces, 0.6 mil (0.01524 mm)
 and relative permittivity 3.8. The calculator uses 1.2 mil between traces.
