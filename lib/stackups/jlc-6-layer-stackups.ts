@@ -1,7 +1,13 @@
-import { core, createJlcStackup, prepreg } from "../jlc-stackup-builders"
+import {
+  core,
+  createJlcStackup,
+  jlcMask,
+  prepreg,
+} from "../jlc-stackup-builders"
 
 export const jlc06061h1080Stackup = createJlcStackup({
   name: "JLC06061H-1080",
+  soldermask: jlcMask,
   thickness: 0.6,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -14,6 +20,7 @@ export const jlc06061h1080Stackup = createJlcStackup({
 
 export const jlc06061h3313Stackup = createJlcStackup({
   name: "JLC06061H-3313",
+  soldermask: jlcMask,
   thickness: 0.6,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -26,6 +33,7 @@ export const jlc06061h3313Stackup = createJlcStackup({
 
 export const jlc06081h1080Stackup = createJlcStackup({
   name: "JLC06081H-1080",
+  soldermask: jlcMask,
   thickness: 0.8,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -38,6 +46,7 @@ export const jlc06081h1080Stackup = createJlcStackup({
 
 export const jlc06081h2116Stackup = createJlcStackup({
   name: "JLC06081H-2116",
+  soldermask: jlcMask,
   thickness: 0.8,
   dielectrics: [
     prepreg("2116 RC54%", 0.1164),
@@ -62,6 +71,7 @@ export const jlc06081h2313Stackup = createJlcStackup({
 
 export const jlc06081h7628Stackup = createJlcStackup({
   name: "JLC06081H-7628",
+  soldermask: jlcMask,
   thickness: 0.8,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -74,6 +84,7 @@ export const jlc06081h7628Stackup = createJlcStackup({
 
 export const jlc06101h1080Stackup = createJlcStackup({
   name: "JLC06101H-1080",
+  soldermask: jlcMask,
   thickness: 1,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -90,6 +101,7 @@ export const jlc06101h1080Stackup = createJlcStackup({
 
 export const jlc06101h3313Stackup = createJlcStackup({
   name: "JLC06101H-3313",
+  soldermask: jlcMask,
   thickness: 1,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -102,6 +114,7 @@ export const jlc06101h3313Stackup = createJlcStackup({
 
 export const jlc06101h7628Stackup = createJlcStackup({
   name: "JLC06101H-7628",
+  soldermask: jlcMask,
   thickness: 1,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -114,6 +127,7 @@ export const jlc06101h7628Stackup = createJlcStackup({
 
 export const jlc06121h1080Stackup = createJlcStackup({
   name: "JLC06121H-1080",
+  soldermask: jlcMask,
   thickness: 1.2,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -126,6 +140,7 @@ export const jlc06121h1080Stackup = createJlcStackup({
 
 export const jlc06121h3313Stackup = createJlcStackup({
   name: "JLC06121H-3313",
+  soldermask: jlcMask,
   thickness: 1.2,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -138,6 +153,7 @@ export const jlc06121h3313Stackup = createJlcStackup({
 
 export const jlc06121h7628Stackup = createJlcStackup({
   name: "JLC06121H-7628",
+  soldermask: jlcMask,
   thickness: 1.2,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -150,6 +166,7 @@ export const jlc06121h7628Stackup = createJlcStackup({
 
 export const jlc06161h1080Stackup = createJlcStackup({
   name: "JLC06161H-1080",
+  soldermask: jlcMask,
   thickness: 1.6,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -174,6 +191,7 @@ export const jlc06161h2116Stackup = createJlcStackup({
 
 export const jlc06161h3313Stackup = createJlcStackup({
   name: "JLC06161H-3313",
+  soldermask: jlcMask,
   thickness: 1.6,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -186,6 +204,7 @@ export const jlc06161h3313Stackup = createJlcStackup({
 
 export const jlc06161h7628Stackup = createJlcStackup({
   name: "JLC06161H-7628",
+  soldermask: jlcMask,
   thickness: 1.6,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -198,6 +217,7 @@ export const jlc06161h7628Stackup = createJlcStackup({
 
 export const jlc06181h3313Stackup = createJlcStackup({
   name: "JLC06181H-3313",
+  soldermask: jlcMask,
   thickness: 1.8,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -210,6 +230,7 @@ export const jlc06181h3313Stackup = createJlcStackup({
 
 export const jlc06181h7628Stackup = createJlcStackup({
   name: "JLC06181H-7628",
+  soldermask: jlcMask,
   thickness: 1.8,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -222,6 +243,7 @@ export const jlc06181h7628Stackup = createJlcStackup({
 
 export const jlc06201h1080Stackup = createJlcStackup({
   name: "JLC06201H-1080",
+  soldermask: jlcMask,
   thickness: 2,
   dielectrics: [
     prepreg("1080 RC67%", 0.0764),
@@ -238,6 +260,7 @@ export const jlc06201h1080Stackup = createJlcStackup({
 
 export const jlc06201h2116Stackup = createJlcStackup({
   name: "JLC06201H-2116",
+  soldermask: jlcMask,
   thickness: 2,
   dielectrics: [
     prepreg("2116 RC54%", 0.1164),
@@ -256,6 +279,7 @@ export const jlc06201h2116Stackup = createJlcStackup({
 
 export const jlc06201h3313Stackup = createJlcStackup({
   name: "JLC06201H-3313",
+  soldermask: jlcMask,
   thickness: 2,
   dielectrics: [
     prepreg("3313 RC57%", 0.0994),
@@ -268,6 +292,7 @@ export const jlc06201h3313Stackup = createJlcStackup({
 
 export const jlc06201h7628Stackup = createJlcStackup({
   name: "JLC06201H-7628",
+  soldermask: jlcMask,
   thickness: 2,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -280,6 +305,7 @@ export const jlc06201h7628Stackup = createJlcStackup({
 
 export const jlc06301h2116Stackup = createJlcStackup({
   name: "JLC06301H-2116",
+  soldermask: jlcMask,
   thickness: 3,
   dielectrics: [
     prepreg("2116 RC54%", 0.1164),
@@ -292,6 +318,7 @@ export const jlc06301h2116Stackup = createJlcStackup({
 
 export const jlc06301h7628Stackup = createJlcStackup({
   name: "JLC06301H-7628",
+  soldermask: jlcMask,
   thickness: 3,
   dielectrics: [
     prepreg("7628 RC49%", 0.2104),
@@ -304,6 +331,7 @@ export const jlc06301h7628Stackup = createJlcStackup({
 
 export const jlc06351h2116Stackup = createJlcStackup({
   name: "JLC06351H-2116",
+  soldermask: jlcMask,
   thickness: 3.5,
   dielectrics: [
     prepreg("2116 RC54%", 0.1164),
