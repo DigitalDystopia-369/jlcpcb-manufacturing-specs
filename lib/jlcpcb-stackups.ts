@@ -58,3 +58,14 @@ export function getJlcStackup({
       stackup.material === material,
   )
 }
+
+/**
+ * Nominal mask above a copper trace in JLCPCB's impedance calculator.
+ * https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator
+ * The thicker mask between traces is outside this planar approximation.
+ */
+export const jlcSoldermaskOverCopper = {
+  layer_type: "soldermask",
+  thickness: 0.6 * 0.0254, // 0.6 mil in mm
+  relative_permittivity: 3.8,
+} as const
