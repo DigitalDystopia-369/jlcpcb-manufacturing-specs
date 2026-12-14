@@ -15,6 +15,13 @@ export interface JlcStackup {
 /** JLCPCB's average hole plating thickness is 18 µm (Drilling): https://jlcpcb.com/capabilities/pcb-capabilities */
 const JLC_PLATED_HOLE_COPPER_THICKNESS = 0.018
 
+// JLCPCB calculator, above copper (0.6 mil). https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator
+export const jlcMask = {
+  layer_type: "soldermask",
+  thickness: 0.01524,
+  relative_permittivity: 3.8,
+} as const
+
 const prepregRelativePermittivity = {
   "106 RC72%": 3.92,
   "1080 RC67%": 3.91,
@@ -65,16 +72,19 @@ export function createJlcStackup({
   name,
   thickness,
   dielectrics,
+  soldermask,
   outer_copper_thickness = 0.035,
 }: {
   name: string
   thickness: number
   dielectrics: Array<DielectricLayer | DielectricLayer[]>
+  soldermask?: Extract<PcbStackupLayer, { layer_type: "soldermask" }>
   outer_copper_thickness?: number
 }): JlcStackup {
   const num_layers = dielectrics.length + 1
   const layers: PcbStackupLayer[] = []
 
+  if (soldermask) layers.push({ ...soldermask })
   for (let index = 0; index < num_layers; index++) {
     const isOuterLayer = index === 0 || index === num_layers - 1
     layers.push({
@@ -87,6 +97,8 @@ export function createJlcStackup({
     const dielectric = dielectrics[index]
     if (dielectric) layers.push(...[dielectric].flat())
   }
+
+  if (soldermask) layers.push({ ...soldermask })
 
   return {
     name,

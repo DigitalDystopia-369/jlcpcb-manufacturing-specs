@@ -30,14 +30,17 @@ test("stackups have ordered copper layers and positive physical properties", () 
       copperLayers.map(({ layer }) => layer),
       stackup.name,
     ).toEqual(copperNames[stackup.num_layers]!)
-    expect(stackup.layers[0]?.layer_type, stackup.name).toBe("copper")
-    expect(stackup.layers.at(-1)?.layer_type, stackup.name).toBe("copper")
+    const laminate = stackup.layers.filter(
+      (layer) => layer.layer_type !== "soldermask",
+    )
+    expect(laminate[0]?.layer_type, stackup.name).toBe("copper")
+    expect(laminate.at(-1)?.layer_type, stackup.name).toBe("copper")
 
     for (const [index, layer] of stackup.layers.entries()) {
       const location = `${stackup.name}, physical layer ${index + 1}`
       expect(Number.isFinite(layer.thickness), location).toBe(true)
       expect(layer.thickness, location).toBeGreaterThan(0)
-      if (layer.layer_type === "copper" && index > 0) {
+      if (layer.layer_type === "copper" && layer.layer !== "top") {
         expect(stackup.layers[index - 1]?.layer_type, location).toBe(
           "dielectric",
         )
