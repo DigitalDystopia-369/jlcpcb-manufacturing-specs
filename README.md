@@ -22,6 +22,7 @@ bun add github:tscircuit/jlcpcb-manufacturing-specs
 - `jlcPreferredTolerances`: more conservative preferred tolerances
 - `JlcToleranceMap`: partial map of `PcbBoard` tolerance keys to numeric values
 - `jlcPanelRules`: panelization rules (mouse bites, breakaway tabs, board spacing, tooling edges)
+- `jlcBgaRules`, `JlcBgaRules`: BGA pad requirements in millimeters
 
 ## Usage
 
@@ -40,6 +41,18 @@ const boardRules: JlcToleranceMap = {
 
 Use `jlcMinTolerances` when you need the manufacturing floor, and
 `jlcPreferredTolerances` when you want safer defaults for new board designs.
+
+## BGA pads
+
+JLCPCB manufacturing feedback specifies a minimum BGA pad width of **0.25 mm**.
+For circular BGA pads, this is the pad diameter. BGA pads smaller than 0.25 mm
+in the design files do not meet this requirement.
+
+```ts
+import { jlcBgaRules } from "@tscircuit/jlcpcb-manufacturing-specs"
+
+const minBgaPadWidth = jlcBgaRules.min_bga_pad_width // 0.25 mm
+```
 
 ## Soldermask over copper
 
