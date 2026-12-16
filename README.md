@@ -22,7 +22,7 @@ bun add github:tscircuit/jlcpcb-manufacturing-specs
 - `jlcPreferredTolerances`: more conservative preferred tolerances
 - `JlcToleranceMap`: partial map of `PcbBoard` tolerance keys to numeric values
 - `jlcPanelRules`: panelization rules (mouse bites, breakaway tabs, board spacing, tooling edges)
-- `jlcBgaRules`, `JlcBgaRules`: BGA pad requirements in millimeters
+- `jlcBgaRules`: BGA pad requirements in millimeters
 
 ## Usage
 
