@@ -71,6 +71,21 @@ Either condition is sufficient. Exactly 90% coverage does not trigger the area
 condition; exactly 4 independent stiffeners does trigger the count condition.
 These are surcharge thresholds, not manufacturing limits.
 
+Use `max_stiffener_area_ratio_before_surcharge` for the area limit and
+`min_independent_stiffeners_per_board_for_surcharge` for the piece count:
+
+```ts
+import { jlcFlexRules } from "@tscircuit/jlcpcb-manufacturing-specs"
+
+const stiffenerAreaRatio = 0.85 // Stiffeners cover 85% of the FPC area.
+const independentStiffenersPerBoard = 4 // Four separate stiffener pieces.
+const hasStiffenerSurcharge =
+  stiffenerAreaRatio > jlcFlexRules.max_stiffener_area_ratio_before_surcharge ||
+  independentStiffenersPerBoard >=
+    jlcFlexRules.min_independent_stiffeners_per_board_for_surcharge
+// true: the piece count triggers the surcharge even with only 85% coverage.
+```
+
 The notice does not specify the stiffener surcharge amount. Its `$0.00` order
 header does not establish a fixed surcharge. Duty or VAT is mentioned separately,
 without an amount or rate.
