@@ -23,6 +23,7 @@ bun add github:tscircuit/jlcpcb-manufacturing-specs
 - `JlcToleranceMap`: partial map of `PcbBoard` tolerance keys to numeric values
 - `jlcPanelRules`: panelization rules (mouse bites, breakaway tabs, board spacing, tooling edges)
 - `jlcBgaRules`: BGA pad requirements in millimeters
+- `jlcFlexRules`: flex PCB stiffener surcharge thresholds
 
 ## Usage
 
@@ -53,6 +54,26 @@ import { jlcBgaRules } from "@tscircuit/jlcpcb-manufacturing-specs"
 
 const minBgaPadWidth = jlcBgaRules.min_bga_pad_width // 0.25 mm
 ```
+
+## Flex PCB stiffeners
+
+A JLCPCB manufacturing supplement notice states:
+
+> When the stiffener area is over 90% of the FPC dimension or independent
+> stiffeners no less than 4 pcs per board, there will be an extra cost.
+
+`jlcFlexRules` records the two alternative surcharge triggers:
+
+- Stiffener area divided by FPC area is **greater than 0.9 (90%)**.
+- There are **at least 4 independent stiffeners per board**.
+
+Either condition is sufficient. Exactly 90% coverage does not trigger the area
+condition; exactly 4 independent stiffeners does trigger the count condition.
+These are surcharge thresholds, not manufacturing limits.
+
+The notice does not specify the stiffener surcharge amount. Its `$0.00` order
+header does not establish a fixed surcharge. Duty or VAT is mentioned separately,
+without an amount or rate.
 
 ## Soldermask over copper
 
