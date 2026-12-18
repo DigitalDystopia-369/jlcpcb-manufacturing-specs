@@ -77,8 +77,10 @@ laminate with the fabricator before relying on predicted losses.
 
 ### Prepreg loss by construction
 
-Match the laminate family, glass style and nominal resin content (RC).
-The standalone Dk and Df mirror the 1 GHz row.
+Each preset lists the material, thickness in mm, Dk and Df at 1 GHz.
+For example, `prepreg("1080 RC67%", 0.0764, 3.91, 0.019)` sets both
+the standalone values and the 1 GHz row. Additional measurements appear
+on the same layer as `at(frequency_hz, Dk, Df)`.
 
 - For S1000-2M boards, [Shengyi S1000-2MB, page 2](https://www.syst.com.cn/uploadfiles/2025/04/20250422134757930.pdf#page=2)
   supplies SPDR reference values at 1, 3, 5 and 10 GHz for 2116 RC57%,

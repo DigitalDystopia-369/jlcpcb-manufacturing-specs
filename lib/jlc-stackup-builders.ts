@@ -24,99 +24,50 @@ export const jlcMask = {
   dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
 } satisfies Extract<PcbStackupLayer, { layer_type: "soldermask" }>
 
-const prepregRelativePermittivity = {
-  "106 RC72%": 3.92,
-  "1080 RC67%": 3.91,
-  "2116 RC54%": 4.16,
-  "2116 RC57%": 4.29,
-  "2313 RC58%": 4.27,
-  "3313 RC57%": 4.1,
-  "7628 RC49%": 4.4,
-  "7628 RC50%": 4.46,
+export function at(
+  frequency_hz: number,
+  relative_permittivity: number,
+  loss_tangent: number,
+) {
+  return { frequency_hz, relative_permittivity, loss_tangent }
 }
 
-export type JlcPrepregName = keyof typeof prepregRelativePermittivity
-
-// Core and unmatched prepreg estimates at 1 GHz (see README).
-const laminateLoss = { "NP-155F": 0.015, "S1000-2M": 0.018 }
-
-// Technolam NP-155FB, p. 6. MR grades are proxies matched by glass and resin content.
-const nanYaPrepregLoss: Partial<Record<JlcPrepregName, number>> = {
-  "1080 RC67%": 0.019,
-  "7628 RC49%": 0.018,
-}
-
-// Shengyi S1000-2MB, CN-LU-2303-S06 p. 2. Each row is [GHz, Dk, Df].
-type Sample = [ghz: number, dk: number, df: number]
-type Samples = [[1, number, number], ...Sample[]]
-const shengyiPrepreg: Partial<Record<JlcPrepregName, Samples>> = {
-  "2116 RC57%": [
-    [1, 4.29, 0.018],
-    [3, 4.24, 0.019],
-    [5, 4.19, 0.02],
-    [10, 4.14, 0.021],
-  ],
-  "2313 RC58%": [
-    [1, 4.27, 0.018],
-    [3, 4.22, 0.019],
-    [5, 4.17, 0.02],
-    [10, 4.12, 0.021],
-  ],
-  "7628 RC50%": [
-    [1, 4.46, 0.017],
-    [3, 4.44, 0.018],
-    [5, 4.39, 0.019],
-    [10, 4.34, 0.02],
-  ],
-}
-
-function dielectricProperties(samples: Samples) {
-  const [, relative_permittivity, loss_tangent] = samples[0]
-  return {
-    relative_permittivity,
-    loss_tangent,
-    dielectric_characteristics: samples.map(
-      ([ghz, relative_permittivity, loss_tangent]) => ({
-        frequency_hz: ghz * 1e9,
-        relative_permittivity,
-        loss_tangent,
-      }),
-    ),
-  }
-}
-
+/** Each preset gives thickness in mm, then Dk and Df at 1 GHz. */
 export function prepreg(
-  material_name: JlcPrepregName,
+  material_name: string,
   thickness: number,
-  laminate: keyof typeof laminateLoss = "NP-155F",
+  relative_permittivity: number,
+  loss_tangent: number,
+  ...additional: ReturnType<typeof at>[]
 ): DielectricLayer {
-  const dk = prepregRelativePermittivity[material_name]
-  const samples: Samples =
-    laminate === "S1000-2M"
-      ? (shengyiPrepreg[material_name] ?? [[1, dk, laminateLoss[laminate]]])
-      : [[1, dk, nanYaPrepregLoss[material_name] ?? laminateLoss[laminate]]]
   return {
     layer_type: "dielectric",
     dielectric_type: "prepreg",
     material_name,
     thickness,
-    ...dielectricProperties(samples),
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [
+      at(1e9, relative_permittivity, loss_tangent),
+      ...additional,
+    ],
   }
 }
 
 export function core(
+  material_name: string,
   thickness: number,
   relative_permittivity: number,
-  laminate: keyof typeof laminateLoss = "NP-155F",
+  loss_tangent: number,
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
     dielectric_type: "core",
-    material_name: `${laminate} core`,
+    material_name,
     thickness,
-    ...dielectricProperties([
-      [1, relative_permittivity, laminateLoss[laminate]],
-    ]),
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [at(1e9, relative_permittivity, loss_tangent)],
   }
 }
 
