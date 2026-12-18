@@ -37,19 +37,51 @@ const prepregRelativePermittivity = {
 
 export type JlcPrepregName = keyof typeof prepregRelativePermittivity
 
-// The solver uses one estimated loss tangent per laminate system (see README).
+// Core and unmatched prepreg estimates at 1 GHz (see README).
 const laminateLoss = { "NP-155F": 0.015, "S1000-2M": 0.018 }
 
-function dielectricProperties(
-  relative_permittivity: number,
-  loss_tangent: number,
-) {
+// Technolam NP-155FB, p. 6. MR grades are proxies matched by glass and resin content.
+const nanYaPrepregLoss: Partial<Record<JlcPrepregName, number>> = {
+  "1080 RC67%": 0.019,
+  "7628 RC49%": 0.018,
+}
+
+// Shengyi S1000-2MB, CN-LU-2303-S06 p. 2. Each row is [GHz, Dk, Df].
+type Sample = [ghz: number, dk: number, df: number]
+type Samples = [[1, number, number], ...Sample[]]
+const shengyiPrepreg: Partial<Record<JlcPrepregName, Samples>> = {
+  "2116 RC57%": [
+    [1, 4.29, 0.018],
+    [3, 4.24, 0.019],
+    [5, 4.19, 0.02],
+    [10, 4.14, 0.021],
+  ],
+  "2313 RC58%": [
+    [1, 4.27, 0.018],
+    [3, 4.22, 0.019],
+    [5, 4.17, 0.02],
+    [10, 4.12, 0.021],
+  ],
+  "7628 RC50%": [
+    [1, 4.46, 0.017],
+    [3, 4.44, 0.018],
+    [5, 4.39, 0.019],
+    [10, 4.34, 0.02],
+  ],
+}
+
+function dielectricProperties(samples: Samples) {
+  const [, relative_permittivity, loss_tangent] = samples[0]
   return {
     relative_permittivity,
     loss_tangent,
-    dielectric_characteristics: [
-      { frequency_hz: 1e9, relative_permittivity, loss_tangent },
-    ],
+    dielectric_characteristics: samples.map(
+      ([ghz, relative_permittivity, loss_tangent]) => ({
+        frequency_hz: ghz * 1e9,
+        relative_permittivity,
+        loss_tangent,
+      }),
+    ),
   }
 }
 
@@ -58,15 +90,17 @@ export function prepreg(
   thickness: number,
   laminate: keyof typeof laminateLoss = "NP-155F",
 ): DielectricLayer {
+  const dk = prepregRelativePermittivity[material_name]
+  const samples: Samples =
+    laminate === "S1000-2M"
+      ? (shengyiPrepreg[material_name] ?? [[1, dk, laminateLoss[laminate]]])
+      : [[1, dk, nanYaPrepregLoss[material_name] ?? laminateLoss[laminate]]]
   return {
     layer_type: "dielectric",
     dielectric_type: "prepreg",
     material_name,
     thickness,
-    ...dielectricProperties(
-      prepregRelativePermittivity[material_name],
-      laminateLoss[laminate],
-    ),
+    ...dielectricProperties(samples),
   }
 }
 
@@ -80,7 +114,9 @@ export function core(
     dielectric_type: "core",
     material_name: `${laminate} core`,
     thickness,
-    ...dielectricProperties(relative_permittivity, laminateLoss[laminate]),
+    ...dielectricProperties([
+      [1, relative_permittivity, laminateLoss[laminate]],
+    ]),
   }
 }
 

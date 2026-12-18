@@ -63,8 +63,8 @@ The [JLCPCB impedance calculator](https://jlcpcb.com/help/article/user-guide-to-
 uses 0.01524 mm (0.6 mil) of mask above copper and relative permittivity 3.8.
 The planar model omits the thicker mask between traces.
 
-The presets use 1 GHz as a common modeling frequency. The original layer
-thicknesses and permittivities are unchanged. The estimates below describe
+The presets use 1 GHz as a common modeling frequency. The 1 GHz row preserves the
+JLCPCB design permittivity. Layer thicknesses are unchanged. The estimates below describe
 the material families in the catalog. Confirm the actual foil, ink and
 laminate with the fabricator before relying on predicted losses.
 
@@ -75,7 +75,21 @@ laminate with the fabricator before relying on predicted losses.
 | Soldermask loss tangent | 0.025     | [Rogers' typical value](https://www.rogerscorp.com/blog/2020/finding-the-right-solder-mask-for-rfmicrowave-pcbs) for liquid photoimageable mask. The ink formulation is unknown.                                                                                                                  |
 | Copper RMS roughness    | 0.0014 mm | Midpoint of [JLCPCB's 1.0–1.8 µm Rq range](https://jlcpcb.com/blog/reduce-insertion-loss-pcb) assuming standard electrodeposited foil.                                                                                                                                                            |
 
-The signal integrity pipeline requires a single laminate loss tangent per
-board. Each prepreg uses its board's core estimate. Actual loss varies with
-weave and resin content. The calculator's general layer-count assumptions
-do not override the material named in a preset.
+### Prepreg loss by construction
+
+Match the laminate family, glass style and nominal resin content (RC).
+The standalone Dk and Df mirror the 1 GHz row.
+
+- For S1000-2M boards, [Shengyi S1000-2MB, page 2](https://www.syst.com.cn/uploadfiles/2025/04/20250422134757930.pdf#page=2)
+  supplies SPDR reference values at 1, 3, 5 and 10 GHz for 2116 RC57%,
+  2313 RC58% and 7628 RC50%. Nominal sheet thickness may differ from
+  pressed thickness. Cores and mask still limit the shared frequency to 1 GHz.
+- For NP-155F boards, [Technolam NP-155FB, page 6](https://www.eurocircuits.com/content/uploads/2024/05/NP-155FTL_NP-155FR_NP-155FB.pdf#page=6)
+  gives 1 GHz Df of 0.019 for 1080MR RC67% and 0.018 for 7628MR RC49%.
+  These are proxies. [JLCPCB's table](https://rs.jlcpcb.com/static/image/blog/pcb/nan-ya-plastics-np-155f.png)
+  matches the glass numbers and resin contents but does not confirm the MR
+  grades. Only the loss estimate comes from Technolam.
+
+Cores and other prepregs retain the family estimates above. A board may
+contain several loss tangents. Consumers must preserve the physical layer
+order when selecting the common frequency.

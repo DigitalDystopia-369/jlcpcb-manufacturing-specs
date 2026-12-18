@@ -36,11 +36,6 @@ test("stackups have ordered copper layers and positive physical properties", () 
     expect(laminate[0]?.layer_type, stackup.name).toBe("copper")
     expect(laminate.at(-1)?.layer_type, stackup.name).toBe("copper")
 
-    const usesS1000 = stackup.layers.some(
-      (layer) =>
-        layer.layer_type === "dielectric" &&
-        layer.material_name === "S1000-2M core",
-    )
     for (const [index, layer] of stackup.layers.entries()) {
       const location = `${stackup.name}, physical layer ${index + 1}`
       expect(Number.isFinite(layer.thickness), location).toBe(true)
@@ -54,14 +49,12 @@ test("stackups have ordered copper layers and positive physical properties", () 
         expect(layer.rms_surface_roughness, location).toBe(0.0014)
       }
       if (layer.layer_type === "dielectric") {
-        expect(layer.dielectric_characteristics, location).toEqual([
-          {
-            frequency_hz: 1e9,
-            relative_permittivity: layer.relative_permittivity,
-            loss_tangent: layer.loss_tangent,
-          },
-        ])
-        expect(layer.loss_tangent, location).toBe(usesS1000 ? 0.018 : 0.015)
+        expect(layer.dielectric_characteristics?.[0], location).toEqual({
+          frequency_hz: 1e9,
+          relative_permittivity: layer.relative_permittivity,
+          loss_tangent: layer.loss_tangent,
+        })
+        expect(layer.loss_tangent, location).toBeGreaterThan(0)
         expect(Number.isFinite(layer.relative_permittivity), location).toBe(
           true,
         )
