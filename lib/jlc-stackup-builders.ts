@@ -24,63 +24,50 @@ export const jlcMask = {
   dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
 } satisfies Extract<PcbStackupLayer, { layer_type: "soldermask" }>
 
-const prepregRelativePermittivity = {
-  "106 RC72%": 3.92,
-  "1080 RC67%": 3.91,
-  "2116 RC54%": 4.16,
-  "2116 RC57%": 4.29,
-  "2313 RC58%": 4.27,
-  "3313 RC57%": 4.1,
-  "7628 RC49%": 4.4,
-  "7628 RC50%": 4.46,
-}
-
-export type JlcPrepregName = keyof typeof prepregRelativePermittivity
-
-// The solver uses one estimated loss tangent per laminate system (see README).
-const laminateLoss = { "NP-155F": 0.015, "S1000-2M": 0.018 }
-
-function dielectricProperties(
+export function at(
+  frequency_hz: number,
   relative_permittivity: number,
   loss_tangent: number,
 ) {
-  return {
-    relative_permittivity,
-    loss_tangent,
-    dielectric_characteristics: [
-      { frequency_hz: 1e9, relative_permittivity, loss_tangent },
-    ],
-  }
+  return { frequency_hz, relative_permittivity, loss_tangent }
 }
 
+/** Each preset gives thickness in mm, then Dk and Df at 1 GHz. */
 export function prepreg(
-  material_name: JlcPrepregName,
+  material_name: string,
   thickness: number,
-  laminate: keyof typeof laminateLoss = "NP-155F",
+  relative_permittivity: number,
+  loss_tangent: number,
+  ...additional: ReturnType<typeof at>[]
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
     dielectric_type: "prepreg",
     material_name,
     thickness,
-    ...dielectricProperties(
-      prepregRelativePermittivity[material_name],
-      laminateLoss[laminate],
-    ),
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [
+      at(1e9, relative_permittivity, loss_tangent),
+      ...additional,
+    ],
   }
 }
 
 export function core(
+  material_name: string,
   thickness: number,
   relative_permittivity: number,
-  laminate: keyof typeof laminateLoss = "NP-155F",
+  loss_tangent: number,
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
     dielectric_type: "core",
-    material_name: `${laminate} core`,
+    material_name,
     thickness,
-    ...dielectricProperties(relative_permittivity, laminateLoss[laminate]),
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [at(1e9, relative_permittivity, loss_tangent)],
   }
 }
 
