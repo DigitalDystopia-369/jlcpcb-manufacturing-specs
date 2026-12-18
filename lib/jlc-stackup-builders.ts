@@ -40,6 +40,19 @@ export type JlcPrepregName = keyof typeof prepregRelativePermittivity
 // The solver uses one estimated loss tangent per laminate system (see README).
 const laminateLoss = { "NP-155F": 0.015, "S1000-2M": 0.018 }
 
+function dielectricProperties(
+  relative_permittivity: number,
+  loss_tangent: number,
+) {
+  return {
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [
+      { frequency_hz: 1e9, relative_permittivity, loss_tangent },
+    ],
+  }
+}
+
 export function prepreg(
   material_name: JlcPrepregName,
   thickness: number,
@@ -50,9 +63,10 @@ export function prepreg(
     dielectric_type: "prepreg",
     material_name,
     thickness,
-    relative_permittivity: prepregRelativePermittivity[material_name],
-    dielectric_properties_frequency_hz: 1e9,
-    loss_tangent: laminateLoss[laminate],
+    ...dielectricProperties(
+      prepregRelativePermittivity[material_name],
+      laminateLoss[laminate],
+    ),
   }
 }
 
@@ -66,9 +80,7 @@ export function core(
     dielectric_type: "core",
     material_name: `${laminate} core`,
     thickness,
-    relative_permittivity,
-    dielectric_properties_frequency_hz: 1e9,
-    loss_tangent: laminateLoss[laminate],
+    ...dielectricProperties(relative_permittivity, laminateLoss[laminate]),
   }
 }
 
