@@ -63,8 +63,19 @@ The [JLCPCB impedance calculator](https://jlcpcb.com/help/article/user-guide-to-
 uses 0.01524 mm (0.6 mil) of mask above copper and relative permittivity 3.8.
 The planar model omits the thicker mask between traces.
 
-For preliminary simulations, all presets assume a 1 GHz reference frequency,
-a loss tangent of 0.015 for cores and prepregs and 0.025 for soldermask,
-and 0.0014 mm RMS copper roughness. These are estimates shared across
-constructions. Verify them against the actual materials before relying on
-predicted losses.
+The presets use 1 GHz as a common modeling frequency. The original layer
+thicknesses and permittivities are unchanged. The estimates below describe
+the material families in the catalog. Confirm the actual foil, ink and
+laminate with the fabricator before relying on predicted losses.
+
+| Property                | Estimate  | Basis                                                                                                                                                                                                                                                                                             |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NP-155F loss tangent    | 0.015     | Midpoint of 0.014–0.016 for the [NP-155FR sample](https://rs.jlcpcb.com/static/file/nan-ya-np-155f-datasheet.pdf#page=1), used as a proxy for this family.                                                                                                                                        |
+| S1000-2M loss tangent   | 0.018     | [Shengyi's JLCPCB-hosted sheet](https://rs.jlcpcb.com/static/file/s1000-2m-tg170-datasheet.pdf#page=1) gives this typical value for a 1.6 mm specimen with eight plies of 7628. The [older US sheet](https://www.shengyi-usa.com/wp-content/uploads/2017/05/Shengyi-S1000-2M-DS.pdf) gives 0.016. |
+| Soldermask loss tangent | 0.025     | [Rogers' typical value](https://www.rogerscorp.com/blog/2020/finding-the-right-solder-mask-for-rfmicrowave-pcbs) for liquid photoimageable mask. The ink formulation is unknown.                                                                                                                  |
+| Copper RMS roughness    | 0.0014 mm | Midpoint of [JLCPCB's 1.0–1.8 µm Rq range](https://jlcpcb.com/blog/reduce-insertion-loss-pcb) assuming standard electrodeposited foil.                                                                                                                                                            |
+
+The signal integrity pipeline requires a single laminate loss tangent per
+board. Each prepreg uses its board's core estimate. Actual loss varies with
+weave and resin content. The calculator's general layer-count assumptions
+do not override the material named in a preset.
