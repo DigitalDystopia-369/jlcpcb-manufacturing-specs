@@ -20,7 +20,9 @@ export const jlcMask = {
   layer_type: "soldermask",
   thickness: 0.01524,
   relative_permittivity: 3.8,
-} as const
+  // Estimated soldermask loss at 1 GHz.
+  dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
+} satisfies Extract<PcbStackupLayer, { layer_type: "soldermask" }>
 
 const prepregRelativePermittivity = {
   "106 RC72%": 3.92,
@@ -45,6 +47,9 @@ export function prepreg(
     material_name,
     thickness,
     relative_permittivity: prepregRelativePermittivity[material_name],
+    // Estimated loss at 1 GHz.
+    dielectric_properties_frequency_hz: 1e9,
+    loss_tangent: 0.015,
   }
 }
 
@@ -59,6 +64,9 @@ export function core(
     material_name: `${laminate} core`,
     thickness,
     relative_permittivity,
+    // Estimated loss at 1 GHz.
+    dielectric_properties_frequency_hz: 1e9,
+    loss_tangent: 0.015,
   }
 }
 
@@ -92,6 +100,7 @@ export function createJlcStackup({
       layer: getCopperLayerName(index, num_layers),
       thickness: isOuterLayer ? outer_copper_thickness : 0.0152,
       electrical_conductivity_s_per_m: 5.8e7,
+      rms_surface_roughness: 0.0014, // Estimated RMS roughness in mm.
     })
 
     const dielectric = dielectrics[index]

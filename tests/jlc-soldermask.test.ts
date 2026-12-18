@@ -1,22 +1,18 @@
 import { expect, test } from "bun:test"
-import {
-  jlc0204Stackup,
-  jlc04161h3313Stackup,
-  jlc06081h2313Stackup,
-} from "../index"
+import { jlcStackups } from "../index"
 
-test("only presets declaring soldermask include the two surface layers", () => {
-  const { layers } = jlc04161h3313Stackup
-  expect(layers).toHaveLength(9)
-  expect(layers[0]).toEqual({
-    layer_type: "soldermask",
-    thickness: 0.01524,
-    relative_permittivity: 3.8,
-  })
-  expect(layers.at(-1)).toEqual(layers[0])
-  for (const stack of [jlc0204Stackup, jlc06081h2313Stackup]) {
+test("each preset includes soldermask on both faces", () => {
+  for (const { name, layers } of jlcStackups) {
+    expect(layers[0], name).toEqual({
+      layer_type: "soldermask",
+      thickness: 0.01524,
+      relative_permittivity: 3.8,
+      dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
+    })
+    expect(layers.at(-1), name).toEqual(layers[0])
     expect(
-      stack.layers.some((layer) => layer.layer_type === "soldermask"),
-    ).toBe(false)
+      layers.filter((layer) => layer.layer_type === "soldermask"),
+      name,
+    ).toHaveLength(2)
   }
 })

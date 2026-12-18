@@ -82,6 +82,7 @@ export const jlc08121h3313Stackup = createJlcStackup({
 
 export const jlc08121h7628Stackup = createJlcStackup({
   name: "JLC08121H-7628",
+  soldermask: jlcMask,
   thickness: 1.2,
   dielectrics: [
     prepreg("7628 RC50%", 0.2084),
@@ -171,6 +172,7 @@ export const jlc08161h2116Stackup = createJlcStackup({
 
 export const jlc08161h2313Stackup = createJlcStackup({
   name: "JLC08161H-2313",
+  soldermask: jlcMask,
   thickness: 1.6,
   dielectrics: [
     prepreg("2313 RC58%", 0.0964),

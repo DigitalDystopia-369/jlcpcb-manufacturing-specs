@@ -54,37 +54,17 @@ import { jlcBgaRules } from "@tscircuit/jlcpcb-manufacturing-specs"
 const minBgaPadWidth = jlcBgaRules.min_bga_pad_width // 0.25 mm
 ```
 
-## Soldermask over copper
+## Stackup simulation estimates
 
-Each covered preset declares `soldermask: jlcMask`. Its first and last
-layers are soldermask. Select copper by `layer_type` instead of position.
-Nominal board thickness is unchanged. Presets without a mask entry leave it unknown.
+Each preset includes soldermask on both faces. Select copper by `layer_type`
+instead of position. Nominal board thickness is unchanged.
 
 The [JLCPCB impedance calculator](https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator)
-uses 0.01524 mm (0.6 mil) above copper and relative permittivity 3.8.
-These are calculator values. The planar stack omits the thicker mask
-between traces. Loss, test frequency and copper roughness remain unspecified.
+uses 0.01524 mm (0.6 mil) of mask above copper and relative permittivity 3.8.
+The planar model omits the thicker mask between traces.
 
-## Signal integrity simulations
-
-Pass `simulation` to `getJlcStackup` to model a board at one frequency.
-Supply values from your material data or simulation assumptions.
-
-```ts
-const stackup = getJlcStackup({
-  num_layers: 2,
-  thickness: 1.6,
-  simulation: {
-    frequency_hz: frequencyHz,
-    laminate_loss_tangent: laminateLoss,
-    soldermask_loss_tangent: maskLoss,
-    rms_surface_roughness: copperRoughnessMm,
-  },
-})
-```
-
-The model uses the preset's permittivities at the supplied frequency,
-one loss tangent for all cores and prepregs, and one RMS roughness in
-millimetres for all copper layers. If the preset omits soldermask, the
-model uses the calculator values above on both faces. These assumptions
-apply only to the returned copy. Omitting `simulation` preserves the catalog data.
+For preliminary simulations, all presets assume a 1 GHz reference frequency,
+a loss tangent of 0.015 for cores and prepregs and 0.025 for soldermask,
+and 0.0014 mm RMS copper roughness. These are estimates shared across
+constructions. Verify them against the actual materials before relying on
+predicted losses.
