@@ -59,13 +59,17 @@ export const jlc06081h2116Stackup = createJlcStackup({
 
 export const jlc06081h2313Stackup = createJlcStackup({
   name: "JLC06081H-2313",
+  soldermask: jlcMask,
   thickness: 0.8,
   dielectrics: [
-    prepreg("2313 RC58%", 0.0964),
+    prepreg("2313 RC58%", 0.0964, "S1000-2M"),
     core(0.15, 4.35, "S1000-2M"),
-    [prepreg("2313 RC58%", 0.0964), prepreg("2313 RC58%", 0.0964)],
+    [
+      prepreg("2313 RC58%", 0.0964, "S1000-2M"),
+      prepreg("2313 RC58%", 0.0964, "S1000-2M"),
+    ],
     core(0.15, 4.35, "S1000-2M"),
-    prepreg("2313 RC58%", 0.0964),
+    prepreg("2313 RC58%", 0.0964, "S1000-2M"),
   ],
 })
 
@@ -179,13 +183,23 @@ export const jlc06161h1080Stackup = createJlcStackup({
 
 export const jlc06161h2116Stackup = createJlcStackup({
   name: "JLC06161H-2116",
+  soldermask: jlcMask,
   thickness: 1.6,
   dielectrics: [
-    [prepreg("2116 RC57%", 0.127), prepreg("2313 RC58%", 0.0964)],
+    [
+      prepreg("2116 RC57%", 0.127, "S1000-2M"),
+      prepreg("2313 RC58%", 0.0964, "S1000-2M"),
+    ],
     core(0.3, 4.56, "S1000-2M"),
-    [prepreg("7628 RC50%", 0.2084), prepreg("7628 RC50%", 0.2084)],
+    [
+      prepreg("7628 RC50%", 0.2084, "S1000-2M"),
+      prepreg("7628 RC50%", 0.2084, "S1000-2M"),
+    ],
     core(0.3, 4.56, "S1000-2M"),
-    [prepreg("2313 RC58%", 0.0964), prepreg("2116 RC57%", 0.127)],
+    [
+      prepreg("2313 RC58%", 0.0964, "S1000-2M"),
+      prepreg("2116 RC57%", 0.127, "S1000-2M"),
+    ],
   ],
 })
 

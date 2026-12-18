@@ -20,7 +20,9 @@ export const jlcMask = {
   layer_type: "soldermask",
   thickness: 0.01524,
   relative_permittivity: 3.8,
-} as const
+  // Estimated soldermask loss at 1 GHz.
+  dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
+} satisfies Extract<PcbStackupLayer, { layer_type: "soldermask" }>
 
 const prepregRelativePermittivity = {
   "106 RC72%": 3.92,
@@ -35,9 +37,13 @@ const prepregRelativePermittivity = {
 
 export type JlcPrepregName = keyof typeof prepregRelativePermittivity
 
+// The solver uses one estimated loss tangent per laminate system (see README).
+const laminateLoss = { "NP-155F": 0.015, "S1000-2M": 0.018 }
+
 export function prepreg(
   material_name: JlcPrepregName,
   thickness: number,
+  laminate: keyof typeof laminateLoss = "NP-155F",
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
@@ -45,13 +51,15 @@ export function prepreg(
     material_name,
     thickness,
     relative_permittivity: prepregRelativePermittivity[material_name],
+    dielectric_properties_frequency_hz: 1e9,
+    loss_tangent: laminateLoss[laminate],
   }
 }
 
 export function core(
   thickness: number,
   relative_permittivity: number,
-  laminate: "NP-155F" | "S1000-2M" = "NP-155F",
+  laminate: keyof typeof laminateLoss = "NP-155F",
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
@@ -59,6 +67,8 @@ export function core(
     material_name: `${laminate} core`,
     thickness,
     relative_permittivity,
+    dielectric_properties_frequency_hz: 1e9,
+    loss_tangent: laminateLoss[laminate],
   }
 }
 
@@ -92,6 +102,7 @@ export function createJlcStackup({
       layer: getCopperLayerName(index, num_layers),
       thickness: isOuterLayer ? outer_copper_thickness : 0.0152,
       electrical_conductivity_s_per_m: 5.8e7,
+      rms_surface_roughness: 0.0014, // Estimated RMS roughness in mm.
     })
 
     const dielectric = dielectrics[index]
