@@ -1,5 +1,5 @@
 import type { PcbBoard } from "circuit-json"
-import type { JlcStackup } from "./jlc-stackup-builders"
+import { type JlcStackup, jlcMask } from "./jlc-stackup-builders"
 import * as twoLayerStackups from "./stackups/jlc-2-layer-stackups"
 import * as fourLayerStackups from "./stackups/jlc-4-layer-stackups"
 import * as sixLayerStackups from "./stackups/jlc-6-layer-stackups"
@@ -44,17 +44,60 @@ export interface JlcBoardConstruction {
   num_layers: number
   thickness: number
   material?: PcbBoard["material"]
+  /** Caller-supplied assumptions for a single-frequency simulation. */
+  simulation?: {
+    frequency_hz: number
+    laminate_loss_tangent: number
+    soldermask_loss_tangent: number
+    /** RMS copper surface roughness in mm. */
+    rms_surface_roughness: number
+  }
 }
 
 export function getJlcStackup({
   num_layers,
   thickness,
   material = "fr4",
+  simulation,
 }: JlcBoardConstruction): JlcStackup | undefined {
-  return jlcStackups.find(
+  const preset = jlcStackups.find(
     (stackup) =>
       stackup.num_layers === num_layers &&
       stackup.thickness === thickness &&
       stackup.material === material,
   )
+  if (!preset || !simulation) return preset
+
+  const {
+    frequency_hz,
+    laminate_loss_tangent,
+    soldermask_loss_tangent,
+    rms_surface_roughness,
+  } = simulation
+  const layers = preset.layers.some(
+    (layer) => layer.layer_type === "soldermask",
+  )
+    ? preset.layers
+    : [jlcMask, ...preset.layers, jlcMask]
+
+  return {
+    ...preset,
+    layers: layers.map((layer) => {
+      if (layer.layer_type === "copper")
+        return { ...layer, rms_surface_roughness }
+      if (layer.layer_type === "dielectric") {
+        return {
+          ...layer,
+          dielectric_properties_frequency_hz: frequency_hz,
+          loss_tangent: laminate_loss_tangent,
+        }
+      }
+      return {
+        ...layer,
+        dielectric_characteristics: [
+          { frequency_hz, loss_tangent: soldermask_loss_tangent },
+        ],
+      }
+    }),
+  }
 }
