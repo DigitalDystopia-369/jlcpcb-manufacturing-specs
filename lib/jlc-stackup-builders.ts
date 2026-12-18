@@ -20,45 +20,54 @@ export const jlcMask = {
   layer_type: "soldermask",
   thickness: 0.01524,
   relative_permittivity: 3.8,
-} as const
+  // Estimated soldermask loss at 1 GHz.
+  dielectric_characteristics: [{ frequency_hz: 1e9, loss_tangent: 0.025 }],
+} satisfies Extract<PcbStackupLayer, { layer_type: "soldermask" }>
 
-const prepregRelativePermittivity = {
-  "106 RC72%": 3.92,
-  "1080 RC67%": 3.91,
-  "2116 RC54%": 4.16,
-  "2116 RC57%": 4.29,
-  "2313 RC58%": 4.27,
-  "3313 RC57%": 4.1,
-  "7628 RC49%": 4.4,
-  "7628 RC50%": 4.46,
+export function at(
+  frequency_hz: number,
+  relative_permittivity: number,
+  loss_tangent: number,
+) {
+  return { frequency_hz, relative_permittivity, loss_tangent }
 }
 
-export type JlcPrepregName = keyof typeof prepregRelativePermittivity
-
+/** Each preset gives thickness in mm, then Dk and Df at 1 GHz. */
 export function prepreg(
-  material_name: JlcPrepregName,
+  material_name: string,
   thickness: number,
+  relative_permittivity: number,
+  loss_tangent: number,
+  ...additional: ReturnType<typeof at>[]
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
     dielectric_type: "prepreg",
     material_name,
     thickness,
-    relative_permittivity: prepregRelativePermittivity[material_name],
+    relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [
+      at(1e9, relative_permittivity, loss_tangent),
+      ...additional,
+    ],
   }
 }
 
 export function core(
+  material_name: string,
   thickness: number,
   relative_permittivity: number,
-  laminate: "NP-155F" | "S1000-2M" = "NP-155F",
+  loss_tangent: number,
 ): DielectricLayer {
   return {
     layer_type: "dielectric",
     dielectric_type: "core",
-    material_name: `${laminate} core`,
+    material_name,
     thickness,
     relative_permittivity,
+    loss_tangent,
+    dielectric_characteristics: [at(1e9, relative_permittivity, loss_tangent)],
   }
 }
 
@@ -92,6 +101,7 @@ export function createJlcStackup({
       layer: getCopperLayerName(index, num_layers),
       thickness: isOuterLayer ? outer_copper_thickness : 0.0152,
       electrical_conductivity_s_per_m: 5.8e7,
+      rms_surface_roughness: 0.0014, // Estimated RMS roughness in mm.
     })
 
     const dielectric = dielectrics[index]

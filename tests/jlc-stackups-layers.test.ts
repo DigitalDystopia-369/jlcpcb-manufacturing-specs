@@ -45,7 +45,16 @@ test("stackups have ordered copper layers and positive physical properties", () 
           "dielectric",
         )
       }
+      if (layer.layer_type === "copper") {
+        expect(layer.rms_surface_roughness, location).toBe(0.0014)
+      }
       if (layer.layer_type === "dielectric") {
+        expect(layer.dielectric_characteristics?.[0], location).toEqual({
+          frequency_hz: 1e9,
+          relative_permittivity: layer.relative_permittivity,
+          loss_tangent: layer.loss_tangent,
+        })
+        expect(layer.loss_tangent, location).toBeGreaterThan(0)
         expect(Number.isFinite(layer.relative_permittivity), location).toBe(
           true,
         )
