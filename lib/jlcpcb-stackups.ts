@@ -58,3 +58,12 @@ export function getJlcStackup({
       stackup.material === material,
   )
 }
+
+/**
+ * Look up a specific preset by its unique catalog name. Multiple presets can
+ * share (num_layers, thickness, material) with different dielectric
+ * constructions, so getJlcStackup alone cannot reach those later presets.
+ */
+export function getJlcStackupByName(name: string): JlcStackup | undefined {
+  return jlcStackups.find((stackup) => stackup.name === name)
+}
